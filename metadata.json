@@ -1,0 +1,6 @@
+{
+  "name": "UrbanCart AI",
+  "description": "AI-powered customer review insight, complaint intelligence, and support reply assistant for Fashion and Footwear.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
