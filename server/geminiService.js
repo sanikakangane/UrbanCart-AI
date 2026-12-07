@@ -229,7 +229,7 @@ export async function analyzeReviewBatch({
 
   // Keep ground-truth labels out of the model request and redact review text.
   const sanitizedInput = reviews.map((review) => ({
-    review_id: String(review.review_id),
+    review_id: anonymizePII(String(review.review_id ?? "")),
     category: anonymizePII(String(review.category ?? "")),
     rating: Number(review.rating),
     review_text: getReviewText(review),
@@ -298,7 +298,7 @@ export async function analyzeSingleReview({
   const safePromptConfig = sanitizePromptConfig(promptConfig);
 
   const sanitizedReview = {
-    review_id: String(review.review_id),
+    review_id: anonymizePII(String(review.review_id ?? "")),
     category: anonymizePII(String(review.category ?? "")),
     rating: Number(review.rating),
     review_text: getReviewText(review),
