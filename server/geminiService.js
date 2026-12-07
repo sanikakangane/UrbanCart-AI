@@ -22,6 +22,48 @@ export const MODEL_PROFILES = {
   },
 };
 
+// Redact common email addresses and phone-number patterns before sending
+// customer-provided text or prompt content to the Gemini API.
+const EMAIL_REGEX = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi;
+const PHONE_CANDIDATE_REGEX = /(?<![\w])\(?\+?\d[\d\s().-]{7,}\d\)?(?![\w])/g;
+
+/**
+ * Remove common email addresses and phone numbers from text.
+ * Phone-like sequences are redacted when they contain 10–15 digits.
+ * This is pattern-based redaction, not comprehensive personal-data detection.
+ */
+export function anonymizePII(value) {
+  const text = String(value ?? "");
+  const withoutEmails = text.replace(EMAIL_REGEX, "[EMAIL REDACTED]");
+
+  return withoutEmails.replace(PHONE_CANDIDATE_REGEX, (candidate) => {
+    const digitCount = candidate.replace(/\D/g, "").length;
+    if (digitCount < 10 || digitCount > 15) {
+      return candidate;
+    }
+    return "[PHONE REDACTED]";
+  });
+}
+
+function sanitizePromptConfig(promptConfig) {
+  if (!promptConfig || typeof promptConfig !== "object") {
+    return promptConfig;
+  }
+
+  return {
+    role: anonymizePII(promptConfig.role || ""),
+    context: anonymizePII(promptConfig.context || ""),
+    task: anonymizePII(promptConfig.task || ""),
+    constraints: anonymizePII(promptConfig.constraints || ""),
+    examples: anonymizePII(promptConfig.examples || ""),
+    format: anonymizePII(promptConfig.format || ""),
+  };
+}
+
+function getReviewText(review) {
+  return anonymizePII(review?.cleaned_text || review?.review_text || "");
+}
+
 export function formatGeminiError(err, model) {
   const rawMessage = err?.message || String(err || "Unknown Gemini API error");
   let status = typeof err?.status === "number" ? err.status : 500;
@@ -29,7 +71,7 @@ export function formatGeminiError(err, model) {
   let quotaExceeded = false;
   let retryDelay = null;
 
-  // Attempt to extract structured Google API JSON error payload
+  // Attempt to extract structured Google API JSON error payload.
   const jsonStart = rawMessage.indexOf("{");
   if (jsonStart !== -1) {
     try {
@@ -43,7 +85,7 @@ export function formatGeminiError(err, model) {
         status = 429;
       }
       if (Array.isArray(inner?.details)) {
-        const retryInfo = inner.details.find((d) => d?.retryDelay);
+        const retryInfo = inner.details.find((detail) => detail?.retryDelay);
         if (retryInfo?.retryDelay) {
           retryDelay = retryInfo.retryDelay;
         }
@@ -52,7 +94,7 @@ export function formatGeminiError(err, model) {
         parsedMsg = inner.message;
       }
     } catch {
-      // Keep raw message if not JSON
+      // Keep the original message if the response is not valid JSON.
     }
   }
 
@@ -98,6 +140,7 @@ function getClient() {
     err.status = 500;
     throw err;
   }
+
   return new GoogleGenAI({
     apiKey,
     httpOptions: {
@@ -113,17 +156,19 @@ function buildSystemInstruction(promptConfig) {
     return [
       "You are a senior e-commerce quality analyst for UrbanCart (Fashion and Footwear).",
       "Classify each review accurately using ONLY the approved return_reason taxonomy: Wrong Size / Fit, Poor Product Quality, Damaged Product, Wrong Product Delivered, Colour Mismatch, Product Not as Described, Delivery Issues, Defective Product, Uncomfortable Fit, Material Quality, Other / Unclear.",
-      "Preserve review_id, category, and integer rating. Quote verbatim evidence from the review text.",
+      "Preserve review_id, category, and integer rating. Quote verbatim evidence from the review text provided to you.",
     ].join("\n\n");
   }
 
+  const safePromptConfig = sanitizePromptConfig(promptConfig);
+
   return [
-    `Role:\n${promptConfig.role || ""}`,
-    `Context:\n${promptConfig.context || ""}`,
-    `Task:\n${promptConfig.task || ""}`,
-    `Constraints:\n${promptConfig.constraints || ""}`,
-    `Examples:\n${promptConfig.examples || ""}`,
-    `Output Format:\n${promptConfig.format || ""}`,
+    `Role:\n${safePromptConfig.role || ""}`,
+    `Context:\n${safePromptConfig.context || ""}`,
+    `Task:\n${safePromptConfig.task || ""}`,
+    `Constraints:\n${safePromptConfig.constraints || ""}`,
+    `Examples:\n${safePromptConfig.examples || ""}`,
+    `Output Format:\n${safePromptConfig.format || ""}`,
   ].join("\n\n");
 }
 
@@ -151,7 +196,7 @@ const SINGLE_REVIEW_SCHEMA = {
     },
     evidence: {
       type: Type.STRING,
-      description: "Verbatim supporting quote from the review text",
+      description: "Verbatim supporting quote from the redacted review text",
     },
   },
   required: [
@@ -182,14 +227,15 @@ export async function analyzeReviewBatch({
 
   const ai = getClient();
 
-  // Strip expected_return_reason explicitly so ground truth never leaks to the model
-  const sanitizedInput = reviews.map((r) => ({
-    review_id: String(r.review_id),
-    category: String(r.category),
-    rating: Number(r.rating),
-    review_text: String(r.cleaned_text || r.review_text || ""),
+  // Keep ground-truth labels out of the model request and redact review text.
+  const sanitizedInput = reviews.map((review) => ({
+    review_id: String(review.review_id),
+    category: anonymizePII(String(review.category ?? "")),
+    rating: Number(review.rating),
+    review_text: getReviewText(review),
   }));
 
+  const safePromptConfig = sanitizePromptConfig(promptConfig);
   const startedAt = Date.now();
   const thinkingConfig = buildThinkingConfig(model);
 
@@ -202,7 +248,7 @@ export async function analyzeReviewBatch({
         2
       )}`,
       config: {
-        systemInstruction: buildSystemInstruction(promptConfig),
+        systemInstruction: buildSystemInstruction(safePromptConfig),
         responseMimeType: "application/json",
         responseSchema: BATCH_REVIEW_SCHEMA,
         ...(thinkingConfig ? { thinkingConfig } : {}),
@@ -249,12 +295,13 @@ export async function analyzeSingleReview({
   }
 
   const ai = getClient();
+  const safePromptConfig = sanitizePromptConfig(promptConfig);
 
   const sanitizedReview = {
     review_id: String(review.review_id),
-    category: String(review.category),
+    category: anonymizePII(String(review.category ?? "")),
     rating: Number(review.rating),
-    review_text: String(review.cleaned_text || review.review_text || ""),
+    review_text: getReviewText(review),
   };
 
   let promptBody = `Analyse this single UrbanCart review and return a single JSON object:\n${JSON.stringify(
@@ -263,12 +310,13 @@ export async function analyzeSingleReview({
     2
   )}`;
 
-  if (promptConfig && typeof promptConfig.task === "string") {
-    const filledTask = promptConfig.task
+  if (safePromptConfig && typeof safePromptConfig.task === "string") {
+    const filledTask = safePromptConfig.task
       .replaceAll("{review_id}", sanitizedReview.review_id)
       .replaceAll("{category}", sanitizedReview.category)
       .replaceAll("{rating}", String(sanitizedReview.rating))
       .replaceAll("{review_text}", sanitizedReview.review_text);
+
     promptBody = `${filledTask}\n\nInput Review JSON:\n${JSON.stringify(
       sanitizedReview,
       null,
@@ -286,7 +334,7 @@ export async function analyzeSingleReview({
       model,
       contents: promptBody,
       config: {
-        systemInstruction: buildSystemInstruction(promptConfig),
+        systemInstruction: buildSystemInstruction(safePromptConfig),
         responseMimeType: "application/json",
         responseSchema: SINGLE_REVIEW_SCHEMA,
         ...(thinkingConfig ? { thinkingConfig } : {}),
@@ -330,6 +378,7 @@ export async function compareModelsOnReview({
         model: modelId,
         thinkingLevelOverride: thinkingOverride,
       });
+
       return {
         available: true,
         roleLabel,
@@ -373,10 +422,14 @@ export async function generateSupportReply({
     : "gemini-3.1-flash-lite";
   const ai = getClient();
 
-  const reviewText = String(review.cleaned_text || review.review_text || "");
-  const category = String(review.category || "Fashion");
+  const reviewText = getReviewText(review);
+  const category = anonymizePII(String(review.category || "Fashion"));
   const rating = Number(review.rating || 1);
-  const productName = String(review.product_name || "your UrbanCart item");
+  const productName = anonymizePII(
+    String(review.product_name || "your UrbanCart item")
+  );
+  const safeReviewId = anonymizePII(String(review.review_id ?? ""));
+  const safePredictedReason = anonymizePII(String(predictedReason || ""));
 
   const systemInstruction = [
     "You are a senior Customer Support Specialist for UrbanCart (a Mumbai-based online marketplace for Fashion and Footwear).",
@@ -392,10 +445,12 @@ export async function generateSupportReply({
   ].join("\n");
 
   const userPrompt = [
-    `Customer Review ID: ${review.review_id}`,
+    `Customer Review ID: ${safeReviewId}`,
     `Product: ${productName} (${category})`,
     `Star Rating: ${rating} / 5`,
-    predictedReason ? `Identified Issue Category: ${predictedReason}` : "",
+    safePredictedReason
+      ? `Identified Issue Category: ${safePredictedReason}`
+      : "",
     `Customer Review Text: "${reviewText}"`,
     "",
     "Draft a customer-support reply following every restriction above.",
