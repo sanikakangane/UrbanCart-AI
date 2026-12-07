@@ -1,4 +1,4 @@
-# UrbanCart AI 🛒
+# 🛒 UrbanCart AI
 
 ### AI-Powered Customer Review Intelligence & Complaint Analysis System
 
@@ -7,6 +7,8 @@
 UrbanCart AI is an AI-powered business intelligence application designed to help e-commerce businesses analyse customer reviews, identify recurring complaint patterns, and understand the factors contributing to negative customer experiences.
 
 By combining Artificial Intelligence, Generative AI, and structured Prompt Engineering, the application transforms unstructured customer feedback into organised information and actionable business insights.
+
+**🌐 Live Application:** [UrbanCart AI — Open Application](https://urbancart-ai.onrender.com)
 
 ---
 
@@ -20,44 +22,43 @@ UrbanCart AI addresses this challenge through an AI-assisted review analysis wor
 
 > Which return reasons drive 1-star reviews, and how do they differ by category?
 
-The project focuses on two e-commerce product categories:
-
+**Focus Categories**
 - Fashion
 - Footwear
 
-The goal is to help review and customer support teams understand customer complaints and make informed business decisions.
+The goal is to help review and customer support teams understand customer complaints, discover meaningful patterns, and make informed business decisions.
 
 ---
 
 ## ✨ 02. Key Features
 
-**Dashboard**
+**📊 Dashboard**
 - Overall review statistics and rating distribution.
 - Category-wise comparison of customer feedback.
 - Complaint reason summaries.
 - AI analysis pipeline status.
 
-**Customer Reviews**
+**📝 Customer Reviews**
 - Browse customer review records.
 - Search and filter reviews.
 - Examine ratings and customer feedback.
 - Compare supplied and AI-predicted complaint reasons.
 
-**AI Analysis**
+**🤖 AI Analysis**
 - Review cleaning and anonymisation.
 - AI-powered complaint classification.
 - Structured information extraction.
 - Independent verification of classification counts.
 - Identification and ranking of major complaint patterns.
 
-**Reply Assistant**
+**💬 Reply Assistant**
 - Generate AI-assisted customer support reply drafts.
 - Prepare responses based on customer feedback.
 - Support human review before sending.
 - Avoid unsupported refund promises.
 
-**Prompt & Evaluation**
-- Structured prompt engineering.
+**🧠 Prompt & Evaluation**
+- Structured Prompt Engineering.
 - Reusable prompt templates.
 - JSON-based structured outputs.
 - Prompt testing and evaluation.
@@ -68,16 +69,16 @@ The goal is to help review and customer support teams understand customer compla
 
 ## ⚙️ 03. AI Analysis Workflow
 
-UrbanCart AI follows a four-stage analysis pipeline.
+UrbanCart AI follows a four-stage analysis pipeline to transform raw customer feedback into structured business intelligence.
 
 | Stage | Process | Description |
 |:---:|---|---|
-| 01 | Clean & Anonymise | Prepare review data and protect personal information. |
-| 02 | Classify & Extract | Identify complaint categories and extract relevant information using AI. |
-| 03 | Verify | Independently check classification counts and results. |
-| 04 | Analyse & Rank | Identify major complaint reasons and generate actionable insights. |
+| **01** | Clean & Anonymise | Prepare review data and protect personal information. |
+| **02** | Classify & Extract | Identify complaint categories and extract relevant information using AI. |
+| **03** | Verify | Independently check classification counts and results. |
+| **04** | Analyse & Rank | Identify major complaint reasons and generate actionable insights. |
 
-Each stage contributes to transforming raw customer feedback into structured business intelligence.
+Each stage contributes to making customer review analysis more organised and meaningful.
 
 ---
 
@@ -91,14 +92,14 @@ Each prompt consists of six essential components:
 
 | Component | Purpose |
 |---|---|
-| Role | Defines the AI's responsibilities. |
-| Context | Provides the business scenario. |
-| Task | Specifies the required operation. |
-| Constraints | Establishes rules and limitations. |
-| Examples | Demonstrates expected behaviour. |
-| Format | Defines the required output structure. |
+| **Role** | Defines the AI's responsibilities. |
+| **Context** | Provides the business scenario and relevant information. |
+| **Task** | Specifies the required operation. |
+| **Constraints** | Establishes rules and limitations. |
+| **Examples** | Demonstrates expected behaviour. |
+| **Format** | Defines the required output structure. |
 
-Structured JSON outputs help organise AI-generated classifications and extracted information.
+Structured JSON outputs help organise AI-generated classifications and extracted information for further processing and evaluation.
 
 ---
 
@@ -117,6 +118,8 @@ UrbanCart AI incorporates responsible AI principles throughout its workflow.
 
 ## 🛠️ 06. Technology Stack
 
+The project combines modern frontend and backend technologies with Generative AI capabilities.
+
 | Technology | Application |
 |---|---|
 | React | Frontend development |
@@ -134,7 +137,7 @@ UrbanCart AI incorporates responsible AI principles throughout its workflow.
 ## 📁 07. Project Structure
 
 ```text
-urbancart-ai/
+UrbanCart-AI/
 │
 ├── public/
 │
@@ -166,11 +169,12 @@ urbancart-ai/
 
 ## 🚀 08. Getting Started
 
-Follow these steps to run the project locally.
+Follow these steps to run UrbanCart AI locally.
 
 **Prerequisites**
 - Node.js
 - npm
+- Git
 
 **Step 1 — Clone the repository**
 
@@ -204,16 +208,17 @@ Visit the local development URL displayed in your terminal.
 
 ## 📊 09. Testing & Evaluation
 
-The project includes an evaluation approach to assess the quality and reliability of AI-generated outputs.
+The project follows an evaluation approach to assess the quality and reliability of AI-generated outputs.
 
-Evaluation activities include:
-
+**Evaluation Activities**
 - Manual verification of review classifications.
 - Testing against predefined test cases.
 - Repeated prompt execution to examine consistency.
 - Comparison of fast-response and reasoning-oriented models.
-- Identification of incorrect, partially correct, and unverifiable outputs.
+- Identification of correct, partially correct, incorrect, and unverifiable outputs.
 - Assessment of responsible AI considerations.
+
+These activities help examine the strengths, limitations, and reliability of AI-assisted review analysis.
 
 ---
 
@@ -221,12 +226,12 @@ Evaluation activities include:
 
 | Detail | Description |
 |---|---|
-| Project Name | UrbanCart AI |
-| Case Study Number | 62 |
-| Subject | AI & Prompt Engineering |
-| Domain | E-commerce / Business Intelligence |
-| Project Type | AI-Powered Review Analysis |
-| Primary Focus | Customer Review Intelligence |
+| **Project Name** | UrbanCart AI |
+| **Case Study Number** | 62 |
+| **Subject** | AI & Prompt Engineering |
+| **Domain** | E-commerce / Business Intelligence |
+| **Project Type** | AI-Powered Review Analysis |
+| **Primary Focus** | Customer Review Intelligence |
 
 ---
 
@@ -242,8 +247,10 @@ ITM Skills University
 
 <div align="center">
 
-### UrbanCart AI
+# UrbanCart AI
 
-*Turning customer feedback into business intelligence.*
+**Turning customer feedback into business intelligence.**
+
+*Built with AI, Generative AI & Prompt Engineering.*
 
 </div>
