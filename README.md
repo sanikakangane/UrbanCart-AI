@@ -1,4 +1,8 @@
-# 🛒 UrbanCart AI
+<p align="center">
+  <img src="assets/urbancart-ai-logo.gif"
+       alt="UrbanCart AI - Customer Review Intelligence"
+       width="100%" />
+</p>
 
 ### AI-Powered Customer Review Intelligence & Complaint Analysis System
 
